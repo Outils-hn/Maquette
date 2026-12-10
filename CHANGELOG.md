@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 1.34 — 10 décembre 2026
+
+- Nouveauté : Repère, la nouvelle appli qui colorie les pièces d'un plan PDF par tâche, apparaît dans la liste des applis.
+
 ## 1.33 — 17 novembre 2026
 
 - Correction : à l'accueil, la carte « Voir une pièce STEP » (ex « Regarder une pièce STEP ») tient sur une ligne, sans que « STEP » passe seul à la ligne.
