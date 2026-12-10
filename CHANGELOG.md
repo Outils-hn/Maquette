@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 1.35 — 10 décembre 2026
+
+- Nouveauté : le bouton « Rechercher » du haut affiche son raccourci Ctrl K, comme dans les autres applis.
+
 ## 1.34 — 10 décembre 2026
 
 - Nouveauté : Repère, la nouvelle appli qui colorie les pièces d'un plan PDF par tâche, apparaît dans la liste des applis.
