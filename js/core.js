@@ -1626,7 +1626,7 @@ const IFC = (() => {
     const produits = []; let totalTris = 0; for (const m of res.meshes) totalTris += m.idx.length / 3;
     const arretes = totalTris <= MAX_TRIS_ARETES;
     if (!arretes) avertissements.add("Arêtes non tracées : maillage très lourd (les faces restent dessinées).");
-    const nf = (v, d = 1) => v.toLocaleString("fr-CH", { minimumFractionDigits: 0, maximumFractionDigits: d });
+    const nf = (v, d = 1) => v.toLocaleString("fr-CH", { minimumFractionDigits: 0, maximumFractionDigits: d }).replace(/[\s\u00a0\u202f\u2019]/g, "'");
     res.meshes.forEach((m, mi) => {
       const V = m.pos, I = m.idx, nT = Math.floor(I.length / 3); if (!nT) return;
       const s = 0.001, X = (i) => V[3 * i] * s, Y = (i) => V[3 * i + 1] * s, Z = (i) => V[3 * i + 2] * s;

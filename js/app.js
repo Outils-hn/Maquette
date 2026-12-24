@@ -8,8 +8,10 @@ const RESERVEE_CONCEPTEUR = false;
 
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const mm = (m) => Math.round(m * 1000).toLocaleString("fr-CH");
-  const m2 = (v) => v.toLocaleString("fr-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Nombres a la suisse : le navigateur met parfois une espace fine entre les milliers, on impose l'apostrophe (1'600)
+  const suisse = (v, o) => v.toLocaleString("fr-CH", o).replace(/[\s\u00a0\u202f\u2019]/g, "'");
+  const mm = (m) => suisse(Math.round(m * 1000));
+  const m2 = (v) => suisse(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   let M = null; // modele
   let nomFichier = "";
@@ -433,7 +435,7 @@ const RESERVEE_CONCEPTEUR = false;
     let h = `<div class="tete"><span class="pastille" style="--c:${rgba((p.morceaux.find((m) => !m.verre && m.couleur) || {}).couleur?.rgb || IFC.couleurType(p.ifc), 1, 1)}"></span><div><h3>${esc(p.nom)}</h3><p>${esc(p.type)} <span class="mono">${esc(p.ifc.replace(/^IFC/, "Ifc").replace(/(Ifc)(.)(.*)/, (_m, a, b, c) => a + b + c.toLowerCase()))}</span></p></div></div>`;
     if (p.cmp) h += `<dl class="groupe cmp-fiche"><h4>Comparaison</h4><div class="stat-cmp" style="--c:${CMP[p.cmp].css}"><i></i>${CMP[p.cmp].nom}</div>${p.cmpInfo.length ? `<ul>${p.cmpInfo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p class="note">Aucune différence (tolérance 1 mm).</p>`}</dl>`;
     h += `<dl class="groupe"><h4>Identité</h4>${ligne(M.source === "step" ? "Sous-ensemble" : "Étage", nomEtage(p.etage))}${ligne("Matériau", p.materiau)}${ligne("Description", p.desc)}${ligne("Type d'objet", p.objType)}${ligne("GlobalId", p.gid, true)}</dl>`;
-    if (p.hauteur != null) h += `<dl class="groupe"><h4>${p.ifc === "IFCDOOR" ? "Porte" : "Fenêtre"} ${CTL}</h4>${ligne("Largeur", `${p.largeur.toLocaleString("fr-CH")} mm`, true)}${ligne("Hauteur", `${p.hauteur.toLocaleString("fr-CH")} mm`, true)}${et ? ligne("Allège (depuis l'étage)", `${mm(bb.min[2] - et.z)} mm`, true) : ""}${ligne("Dans le mur", mur ? mur.nom : "—")}</dl>`;
+    if (p.hauteur != null) h += `<dl class="groupe"><h4>${p.ifc === "IFCDOOR" ? "Porte" : "Fenêtre"} ${CTL}</h4>${ligne("Largeur", `${suisse(p.largeur)} mm`, true)}${ligne("Hauteur", `${suisse(p.hauteur)} mm`, true)}${et ? ligne("Allège (depuis l'étage)", `${mm(bb.min[2] - et.z)} mm`, true) : ""}${ligne("Dans le mur", mur ? mur.nom : "—")}</dl>`;
     if (p.surf) h += `${calculMur(p)}<dl class="groupe"><h4>Surfaces du mur ${CTL}</h4>${ligne("Longueur", `${mm(p.surf.L)} mm`, true)}${ligne("Hauteur", `${mm(p.surf.h)} mm`, true)}${ligne("Épaisseur", `${mm(p.surf.T)} mm`, true)}${ligne("Surface brute", `${m2(p.surf.brute)} m²`, true)}${ligne("Ouvertures et découpes", `${p.surf.trous} (${m2(p.surf.brute - p.surf.nette)} m²)`, true)}${ligne("Surface nette", `${m2(p.surf.nette)} m²`, true)}</dl>`;
     h += `<dl class="groupe"><h4>Encombrement mesuré ${CTL}</h4>${ligne("X", `${mm(d[0])} mm`, true)}${ligne("Y", `${mm(d[1])} mm`, true)}${ligne("Z", `${mm(d[2])} mm`, true)}${ligne("Niveau bas", `${mm(bb.min[2])} mm`, true)}</dl>`;
     for (const ps of p.psets) h += `<dl class="groupe"><h4>${esc(ps.nom)}</h4>${ps.props.map((x) => ligne(x.nom, x.val)).join("")}</dl>`;
@@ -496,7 +498,7 @@ const RESERVEE_CONCEPTEUR = false;
     majPos(); construire(); redessiner();
   }
   // Position exacte de la coupe : valeur tapee (mm, repere du modele) ou flèches ; 0,1 mm de precision
-  const fmtPos = (v) => (Math.round(v * 10000) / 10).toLocaleString("fr-CH", { maximumFractionDigits: 1 });
+  const fmtPos = (v) => suisse(Math.round(v * 10000) / 10, { maximumFractionDigits: 1 });
   function majPos() {
     const c = etat.coupe, ch = $("#valCoupe");
     ch.disabled = $("#coupeMoins").disabled = $("#coupePlus").disabled = !c;
@@ -755,7 +757,7 @@ const RESERVEE_CONCEPTEUR = false;
     const res = []; for (let i = 0; i < M.produits.length && res.length < 300; i++) if (mots.every((m) => indexRech[i].includes(m))) res.push(i);
     const total = mots.length ? M.produits.reduce((n, _, i) => n + (mots.every((m) => indexRech[i].includes(m)) ? 1 : 0), 0) : 0;
     $("#rRech").innerHTML = (res.length ? res.map((i) => { const p = M.produits[i]; return `<li><button type="button" data-rpi="${i}"${etat.sel === i ? ' aria-current="true"' : ""}><b>${esc(p.nom)}</b><small>${esc(p.type)} · ${esc(nomEtage(p.etage))}</small></button></li>`; }).join("") : `<li class="vide">Aucun élément ne correspond.</li>`)
-      + (total > res.length ? `<li class="info">${total.toLocaleString("fr-CH")} résultats : les 300 premiers sont affichés, précisez la recherche.</li>` : res.length ? `<li class="info">${total} résultat${total > 1 ? "s" : ""}</li>` : "");
+      + (total > res.length ? `<li class="info">${suisse(total)} résultats : les 300 premiers sont affichés, précisez la recherche.</li>` : res.length ? `<li class="info">${total} résultat${total > 1 ? "s" : ""}</li>` : "");
   }
   $("#qRech").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(chercher, 120); });
   $("#qRech").addEventListener("keydown", (e) => { if (e.key === "Enter") { const b = $("#rRech [data-rpi]"); if (b) b.click(); } if (e.key === "Escape") { $("#qRech").value = ""; chercher(); } });
@@ -765,12 +767,12 @@ const RESERVEE_CONCEPTEUR = false;
   // ---------- Listes (tableaux) et copie pour Excel ----------
   let ongletActif = "fen";
   // calcul montre pas a pas (fiche d'un mur et lignes de la liste Facades)
-  const m2f = (v) => `${(Math.round(v * 100) / 100).toLocaleString("fr-CH", { minimumFractionDigits: 2 })} m²`;
+  const m2f = (v) => `${suisse(Math.round(v * 100) / 100, { minimumFractionDigits: 2 })} m²`;
   function calculMur(p) {
     const o = M.produits.filter((x) => x.mur === p.id && (x.ifc === "IFCWINDOW" || x.ifc === "IFCDOOR"));
     const lg = o.map((x) => `<li><span>${esc(x.nom)}</span><span class="mono">${x.largeur} × ${x.hauteur} mm = ${m2f(x.largeur * x.hauteur / 1e6)}</span></li>`).join("");
     return `<dl class="groupe calc"><h4>Le calcul ${CTL}</h4>
-      <p class="formule"><b>${m2f(p.surf.brute)}</b> brute <i>(${(p.surf.L).toFixed(3).replace(".", ",")} m × ${(p.surf.h).toFixed(3).replace(".", ",")} m)</i><br>− <b>${m2f(p.surf.brute - p.surf.nette)}</b> de ${p.surf.trous} découpe${p.surf.trous > 1 ? "s" : ""} trouvée${p.surf.trous > 1 ? "s" : ""} dans la forme</p><div class="net"><span>Surface nette</span><b>${(Math.round(p.surf.nette * 100) / 100).toLocaleString("fr-CH", { minimumFractionDigits: 2 })}<small>m²</small></b></div>
+      <p class="formule"><b>${m2f(p.surf.brute)}</b> brute <i>(${(p.surf.L).toFixed(3).replace(".", ",")} m × ${(p.surf.h).toFixed(3).replace(".", ",")} m)</i><br>− <b>${m2f(p.surf.brute - p.surf.nette)}</b> de ${p.surf.trous} découpe${p.surf.trous > 1 ? "s" : ""} trouvée${p.surf.trous > 1 ? "s" : ""} dans la forme</p><div class="net"><span>Surface nette</span><b>${suisse(Math.round(p.surf.nette * 100) / 100, { minimumFractionDigits: 2 })}<small>m²</small></b></div>
       ${o.length ? `<p class="note">Ouvertures rattachées à ce mur dans le fichier (${o.length}) :</p><ul class="calc-liste">${lg}</ul>` : `<p class="note">Aucune fenêtre ni porte rattachée à ce mur dans le fichier.</p>`}</dl>`;
   }
   function calculFacade(cle) {
@@ -778,7 +780,7 @@ const RESERVEE_CONCEPTEUR = false;
     const m = f.metre, P = M.produits;
     const murs = f.murs.map((i) => { const q = P[i]; const b = q.surf ? q.surf.brute : (q.bb.max[0] - q.bb.min[0]) * (q.bb.max[2] - q.bb.min[2]); return `<li><span>${esc(q.nom)}</span><span class="mono">${m2f(b)}</span></li>`; }).join("");
     const ouv = f.ouvertures.map((o) => `<li><span>${o.porte ? "Porte" : "Fenêtre"} · ${esc(o.nom)}</span><span class="mono">${o.largeur} × ${o.hauteur} mm = ${m2f(o.largeur * o.hauteur / 1e6)}</span></li>`).join("");
-    const ml = (v) => `${(Math.round(v * 100) / 100).toLocaleString("fr-CH", { minimumFractionDigits: 2 })} ml`;
+    const ml = (v) => `${suisse(Math.round(v * 100) / 100, { minimumFractionDigits: 2 })} ml`;
     return `<div class="calc-fac"><div class="calc-col"><h5>Surface brute</h5><ul class="calc-liste">${murs}</ul><p class="tot"><span>${f.murs.length} mur${f.murs.length > 1 ? "s" : ""}</span><b class="mono">${m2f(m.brute)}</b></p></div>
       <div class="calc-col"><h5>− Ouvertures</h5>${ouv ? `<ul class="calc-liste">${ouv}</ul>` : `<p class="note">Aucune ouverture sur cette façade.</p>`}<p class="tot"><span>${m.fenetres} fenêtre${m.fenetres > 1 ? "s" : ""}, ${m.portes} porte${m.portes > 1 ? "s" : ""}</span><b class="mono">${m2f(m.ouvertures)}</b></p></div>
       <div class="calc-col res"><h5>= Surface nette</h5><p class="grand mono">${m2f(m.nette)}</p><p class="formule">${m2f(m.brute)} − ${m2f(m.ouvertures)}</p>
@@ -818,7 +820,7 @@ const RESERVEE_CONCEPTEUR = false;
       total: (L) => ["Total", `${L.length} éléments`, "", "", "", "", ""],
     },
   };
-  const fmt = (v) => (typeof v === "number" ? v.toLocaleString("fr-CH") : v ?? "");
+  const fmt = (v) => (typeof v === "number" ? suisse(v) : v ?? "");
   const AVERT_LISTE = { ecarts: "Écarts calculés par Maquette en comparant les deux fichiers (tolérance 1 mm). Un élément renommé ou recréé peut apparaître comme supprimé et ajouté.", fen: "Largeurs, hauteurs, allèges et surfaces sont calculées par Maquette à partir de la géométrie, pas lues dans le fichier.", murs: "Longueurs, hauteurs, épaisseurs et surfaces (brutes et nettes) sont calculées par Maquette à partir de la géométrie.", fac: "Façades repérées automatiquement ; longueurs, surfaces, tableaux, linteaux et appuis sont calculés par Maquette.", tout: "Les dimensions sont celles de la boîte qui englobe chaque élément, calculées par Maquette." };
   const avertListe = (k) => `<p class="avert-calc" id="avertListe">${avertHtml(`${AVERT_LISTE[k]} Vérifiez-les avant tout devis, commande ou plan.`)}</p>`;
   function onglet(k) {

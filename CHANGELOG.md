@@ -2,6 +2,10 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 1.37 — 24 décembre 2026
+
+- Nouveauté : les milliers s'écrivent avec l'apostrophe, comme dans les autres applis (1'600 mm).
+
 ## 1.36 — 24 décembre 2026
 
 - Nouveauté : si le navigateur n'a pas la 3D, Maquette l'explique au lieu de se figer. Le contenu, les listes et les exports marchent quand même.

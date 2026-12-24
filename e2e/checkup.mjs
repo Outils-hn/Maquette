@@ -49,7 +49,7 @@ await step("Exemple : lecture et affichage", async () => {
   // Choisir une fenetre dans la liste
   await page.locator("#tables td button", { hasText: "Win_Living_R1" }).click(); await page.waitForTimeout(300);
   const fiche = await txt(page, "#props");
-  verif("Fiche d'une fenetre : largeur, hauteur, allege, mur", /Largeur 1 400 mm/.test(fiche) && /Hauteur 1 500 mm/.test(fiche) && /Allège.*800 mm/.test(fiche) && /Dans le mur Wall_Right/.test(fiche), fiche.slice(0, 160));
+  verif("Fiche d'une fenetre : largeur, hauteur, allege, mur", /Largeur 1'400 mm/.test(fiche) && /Hauteur 1'500 mm/.test(fiche) && /Allège.*800 mm/.test(fiche) && /Dans le mur Wall_Right/.test(fiche), fiche.slice(0, 160));
   await page.click('[data-onglet="murs"]');
   verif("Murs et surfaces : 6 murs, surfaces nettes", (await page.locator("#tables tbody tr").count()) === 6 && /Total 6 murs/.test(await txt(page, "#tables tfoot")));
   await exp(page, "#bCopier"); await page.waitForTimeout(300);
@@ -132,7 +132,7 @@ await step("Mesure", async () => {
   await page.click("#bMesure");
   const b = await page.locator("#vue").boundingBox();
   await page.mouse.click(b.x + b.width * 0.42, b.y + b.height * 0.5); await page.mouse.click(b.x + b.width * 0.6, b.y + b.height * 0.45); await page.waitForTimeout(300);
-  verif("Mesure : distance et ecarts X, Y, Z en mm", /Distance [\d  ]+ mm/.test(await txt(page, "#props")) && /ΔZ/.test(await txt(page, "#props")), (await txt(page, "#props")).slice(0, 120));
+  verif("Mesure : distance et ecarts X, Y, Z en mm", /Distance [\d']+ mm/.test(await txt(page, "#props")) && /ΔZ/.test(await txt(page, "#props")), (await txt(page, "#props")).slice(0, 120));
   await page.screenshot({ path: `${OUT}/07-mesure.png` }); await detailsVisuels(page, "07-mesure.png", lignesDetails);
   await page.keyboard.press("Escape");
   verif("Echap quitte la mesure", (await page.getAttribute("#bMesure", "aria-pressed")) === "false");
@@ -183,7 +183,7 @@ await step("Fichier STEP (OpenCascade dans une boite sans reseau)", async () => 
   verif("STEP : export STEP desactive (c'est deja un STEP)", await page.locator("#bStep").isDisabled());
   await page.locator("#tables td button", { hasText: "Wall_Left" }).first().click(); await page.waitForTimeout(300);
   const fiche = await txt(page, "#props");
-  verif("STEP : fiche d'une piece (sous-ensemble, surface, volume, encombrement)", /Sous-ensemble/.test(fiche) && /Surface .* cm²/.test(fiche) && /Volume .* cm³/.test(fiche) && /X 10 500 mm/.test(fiche) && /Y 150 mm/.test(fiche), fiche.slice(0, 200));
+  verif("STEP : fiche d'une piece (sous-ensemble, surface, volume, encombrement)", /Sous-ensemble/.test(fiche) && /Surface .* cm²/.test(fiche) && /Volume .* cm³/.test(fiche) && /X 10'500 mm/.test(fiche) && /Y 150 mm/.test(fiche), fiche.slice(0, 200));
   await page.screenshot({ path: `${OUT}/10-step.png` }); await detailsVisuels(page, "10-step.png", lignesDetails);
   verif("STEP : la liste porte la mention « à contrôler »", /à contrôler/i.test(await txt(page, "#avertListe")), await txt(page, "#avertListe"));
   const dimsBB = () => page.evaluate(() => { const b = window.__viewer.M.bbTout; return b.max.map((v, k) => Math.round((v - b.min[k]) * 1000)); });
