@@ -134,6 +134,9 @@ const RESERVEE_CONCEPTEUR = false;
 
   // ---------- Dessin WebGL (tampon de profondeur : chaque face cache correctement celles de derriere) ----------
   const gl = cv.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: false });
+  // Pas de WebGL (acceleration graphique coupee, session a distance...) : la page reste utilisable (lecture, listes, exports), seule l'image 3D manque
+  const SANS_3D = !gl;
+  if (SANS_3D) { $("#sans3dAccueil").hidden = false; $("#sans3dVue").hidden = false; }
   const cal = $("#calque"), c2 = cal.getContext("2d");
   const VS = `attribute vec3 pos; attribute vec4 col; uniform vec3 eye, ar, au, af; uniform vec4 proj; uniform float ortho; varying vec4 vcol;
     void main(){ vec3 d = pos - eye; float x = dot(d, ar), y = dot(d, au), z = dot(d, af);
@@ -142,9 +145,9 @@ const RESERVEE_CONCEPTEUR = false;
       vcol = col; }`;
   const FS = `precision mediump float; varying vec4 vcol; void main(){ gl_FragColor = vcol; }`;
   function shader(t, src) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-  const prog = gl.createProgram(); gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
-  const loc = { pos: gl.getAttribLocation(prog, "pos"), col: gl.getAttribLocation(prog, "col") };
-  const uni = Object.fromEntries(["eye", "ar", "au", "af", "proj", "ortho"].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const prog = SANS_3D ? null : gl.createProgram(); if (prog) { gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog); }
+  const loc = SANS_3D ? {} : { pos: gl.getAttribLocation(prog, "pos"), col: gl.getAttribLocation(prog, "col") };
+  const uni = SANS_3D ? {} : Object.fromEntries(["eye", "ar", "au", "af", "proj", "ortho"].map((n) => [n, gl.getUniformLocation(prog, n)]));
   const lots = {}; // opaque, verre, aretes, aretesSel
   function lot(nom, pos, col, n, mode) {
     const L = lots[nom] || (lots[nom] = { bp: gl.createBuffer(), bc: gl.createBuffer() });
@@ -166,7 +169,7 @@ const RESERVEE_CONCEPTEUR = false;
   const ombre = (a, b, c) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); return l > 0 ? 0.62 + 0.38 * Math.abs((nx * LUM[0] + ny * LUM[1] + nz * LUM[2]) / l) : -1; };
   // Tout redessiner seulement si la visibilite, la coupe ou le theme changent ; la selection a son propre calque (instantane)
   function envoyer() {
-    if (!M) return;
+    if (!M || SANS_3D) return;
     const vis = M.produits.map((_, i) => visible(i));
     const arete = ARETE, sig = vis.map((x) => (x ? 1 : 0)).join("") + JSON.stringify(etat.coupe);
     if (sig !== sigPrec) {
@@ -206,6 +209,7 @@ const RESERVEE_CONCEPTEUR = false;
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   function dessiner() {
     demande = false;
+    if (SANS_3D) return;
     c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.clearRect(0, 0, W, H);
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!M) return;

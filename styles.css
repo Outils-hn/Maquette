@@ -164,6 +164,9 @@ summary .nb { font-family: var(--mono); font-size: 11px; color: var(--muted); fo
 .accueil-in .logo-grand { width: 64px; height: 64px; }
 .accueil-in h2 { font-size: 22px; letter-spacing: -.01em; text-wrap: balance; }
 .accueil-in p { margin: 0; color: var(--muted); }
+p.sans3d { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 13.5px; text-align: left; }
+.accueil-in > p.sans3d { width: auto; max-width: 100%; color: var(--warn); }
+#sans3dVue { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 32px)); }
 .accueil-in .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .accueil-in .btn { min-height: 42px; padding: 0 16px; font-size: 14px; }
 .accueil-in ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--muted); text-align: left; }
