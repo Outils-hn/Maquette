@@ -399,7 +399,7 @@ const RESERVEE_CONCEPTEUR = false;
   function cliquer(x, y) {
     if (!M) return;
     const h = viser(x, y);
-    if (etat.poser) { if (!h) return; basculerPoser(false); appliquerOrientation(IFC.matricePoser(h.n)); toast("Face posée en dessous. Vous pouvez affiner avec les rotations."); return; }
+    if (etat.poser) { if (!h) return; basculerPoser(false); appliquerOrientation(IFC.matricePoser(h.n)); toast("Face posée en dessous. Tu peux affiner avec les rotations."); return; }
     if (etat.mesure) {
       if (!h) return;
       if (etat.pts.length >= 2) etat.pts = [];
@@ -424,7 +424,7 @@ const RESERVEE_CONCEPTEUR = false;
     if (!M) return;
     if (etat.mesure) return afficherMesure();
     if (etat.sel == null) {
-      box.innerHTML = `<p class="vide">Cliquez un élément dans la vue ou dans la liste pour voir ce que la maquette contient à son sujet.</p>
+      box.innerHTML = `<p class="vide">Clique un élément dans la vue ou dans la liste pour voir ce que la maquette contient à son sujet.</p>
         <div class="resume">${ligne("Projet", M.projet)}${ligne("Logiciel d'origine", M.logiciel)}${ligne("Format", M.schema)}${ligne(M.source === "step" ? "Pièces" : "Éléments dessinés", M.produits.length)}${ligne(M.source === "step" ? "Sous-ensembles" : "Étages", M.etages.length)}</div>
         ${M.aPsets ? "" : `<p class="note">Ce fichier ne contient pas de jeux de propriétés (Psets) : seuls les noms, matériaux et dimensions sont disponibles. Avec une maquette d'architecte bien renseignée, on verrait ici la valeur U, la résistance au feu, les références…</p>`}`;
       return;
@@ -448,11 +448,11 @@ const RESERVEE_CONCEPTEUR = false;
   function afficherMesure() {
     const box = $("#props");
     const [a, b] = etat.pts;
-    let h = `<div class="tete"><span class="pastille regle"></span><div><h3>Mesurer</h3><p>Cliquez deux points de la maquette. Les coins sont attrapés automatiquement.</p></div></div>`;
+    let h = `<div class="tete"><span class="pastille regle"></span><div><h3>Mesurer</h3><p>Clique deux points de la maquette. Les coins sont attrapés automatiquement.</p></div></div>`;
     if (a && b) {
       const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
       h += `<div class="mesure"><span>Distance</span><b class="mono">${mm(Math.hypot(...d))} mm</b></div><dl class="groupe">${ligne("ΔX", `${mm(Math.abs(d[0]))} mm`, true)}${ligne("ΔY", `${mm(Math.abs(d[1]))} mm`, true)}${ligne("ΔZ (hauteur)", `${mm(Math.abs(d[2]))} mm`, true)}</dl><p class="note">Un nouveau clic commence une autre mesure. Échap pour quitter.</p>`;
-    } else h += `<p class="vide">${a ? "Premier point posé. Cliquez le second." : "En attente du premier point."}</p>`;
+    } else h += `<p class="vide">${a ? "Premier point posé. Clique le second." : "En attente du premier point."}</p>`;
     box.innerHTML = h;
   }
 
@@ -522,7 +522,7 @@ const RESERVEE_CONCEPTEUR = false;
   $("#valCoupe").addEventListener("keydown", (e) => { if (!toucheCoupe(e) && e.key === "Enter") { e.preventDefault(); e.target.dispatchEvent(new Event("change")); } else if (e.key === "Escape") { majPos(); e.target.blur(); } });
   $("#valCoupe").addEventListener("change", (e) => {
     const n = parseFloat(e.target.value.replace(/[\s'’]/g, "").replace(",", "."));
-    if (!isFinite(n)) { toast("Valeur non reconnue : tapez un nombre en millimètres."); majPos(); return; }
+    if (!isFinite(n)) { toast("Valeur non reconnue : tape un nombre en millimètres."); majPos(); return; }
     placerCoupe(n / 1000, true);
   });
   $("#valCoupe").addEventListener("focus", (e) => e.target.select());
@@ -548,7 +548,7 @@ const RESERVEE_CONCEPTEUR = false;
     const b = $("#bDxf"), st = !!M && M.source === "step", v2 = st && etat.vue2d && NOMS2D[etat.vue2d];
     b.disabled = !M || !(etat.coupe || (st ? v2 : etat.face));
     $("#bExporter").classList.toggle("pret", !b.disabled); // pastille : un DXF est pret a exporter
-    b.title = etat.coupe ? "Exporter la coupe en DXF pour AutoCAD" : st ? (v2 ? `Exporter la vue ${NOMS2D[etat.vue2d].toLowerCase()} en DXF : arêtes, trous et cotes` : "Choisissez une vue (Dessus, Avant, Droite…) pour exporter en DXF") : etat.face ? "Exporter l'élévation cotée de cette face en DXF" : "Choisissez une coupe ou une face (A à D) pour exporter en DXF";
+    b.title = etat.coupe ? "Exporter la coupe en DXF pour AutoCAD" : st ? (v2 ? `Exporter la vue ${NOMS2D[etat.vue2d].toLowerCase()} en DXF : arêtes, trous et cotes` : "Choisis une vue (Dessus, Avant, Droite…) pour exporter en DXF") : etat.face ? "Exporter l'élévation cotée de cette face en DXF" : "Choisis une coupe ou une face (A à D) pour exporter en DXF";
   }
   const ICONE_AVERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.2v.1"/></svg>';
   const CTL = '<span class="ctl" title="Valeur calculée par Maquette à partir de la géométrie : à vérifier">à contrôler</span>';
@@ -573,7 +573,7 @@ const RESERVEE_CONCEPTEUR = false;
       const P = IFC.projection(M, M.produits.map((_, i) => i).filter(visible), CLE2D[etat.vue2d], { caches: $("#dCaches").checked, cotes: $("#dGen").checked, trous: $("#dTrous").checked, entraxes: $("#dEntr").checked });
       segs = P.segs; textes = P.textes; cercles = P.cercles; arcs = P.arcs; pref = "STEP";
       const calc = $("#dGen").checked || $("#dTrous").checked || $("#dEntr").checked;
-      if (calc) { textes = [...textes]; avert = "Les cotes, diamètres et entraxes sont calculés par Maquette à partir du maillage 3D (le fichier STEP n'est pas modifié). Comparez-les avec vos plans avant de les utiliser : la mention figure aussi dans le fichier DXF."; }
+      if (calc) { textes = [...textes]; avert = "Les cotes, diamètres et entraxes sont calculés par Maquette à partir du maillage 3D (le fichier STEP n'est pas modifié). Compare-les avec tes plans avant de les utiliser : la mention figure aussi dans le fichier DXF."; }
       dxfTexte = IFC.dxf(segs, `${nomFichier} - vue ${P.nom.toLowerCase()}${calc ? " - COTES CALCULEES PAR MAQUETTE : A CONTROLER" : ""}`, textes, { prefixe: "STEP", calques: IFC.CALQUES_VUE, cercles, arcs, hTitre: P.titre.h, dyTitre: P.titre.dy, ltscale: P.ltscale });
       dxfNom = `${base}-vue-${sansAccent(P.nom)}.dxf`;
     } else if (dxfFace) {
@@ -581,7 +581,7 @@ const RESERVEE_CONCEPTEUR = false;
       const r = IFC.elevation(M, f, $("#dCotes").checked); segs = r.segs; textes = r.textes;
       const depuis = ANGLE ? `orientation du batiment ${Math.round((ANGLE * 180) / Math.PI)} deg` : `vue depuis ${{ a: "-Y", b: "+X", c: "+Y", d: "-X" }[dxfFace]}`;
       dxfTexte = IFC.dxf(segs, `${nomFichier} - elevation ${F.nom} (${depuis})${$("#dCotes").checked ? " - COTES CALCULEES PAR MAQUETTE : A CONTROLER" : ""}`, textes);
-      if ($("#dCotes").checked) avert = "Les cotes, dimensions d'ouvertures et allèges sont calculées par Maquette à partir de la géométrie du modèle. Comparez-les avec vos plans avant de les utiliser : la mention figure aussi dans le fichier DXF.";
+      if ($("#dCotes").checked) avert = "Les cotes, dimensions d'ouvertures et allèges sont calculées par Maquette à partir de la géométrie du modèle. Compare-les avec tes plans avant de les utiliser : la mention figure aussi dans le fichier DXF.";
       dxfNom = `${base}-elevation-${F.nom.toLowerCase().replace(/\s+/g, "-")}.dxf`;
     } else {
       segs = IFC.couper(M, c, visible, $("#dVus").checked);
@@ -594,7 +594,7 @@ const RESERVEE_CONCEPTEUR = false;
     for (const s2 of segs) for (const q of [s2.a, s2.b]) { mn = [Math.min(mn[0], q[0]), Math.min(mn[1], q[1])]; mx = [Math.max(mx[0], q[0]), Math.max(mx[1], q[1])]; }
     for (const c2 of cercles) { mn = [Math.min(mn[0], c2.c[0] - c2.r), Math.min(mn[1], c2.c[1] - c2.r)]; mx = [Math.max(mx[0], c2.c[0] + c2.r), Math.max(mx[1], c2.c[1] + c2.r)]; }
     const svg = $("#apercu"), zAv = $("#dAvert"); zAv.hidden = !avert; zAv.innerHTML = avert ? avertHtml(esc(avert)) : "";
-    if (!segs.length && !cercles.length) { svg.innerHTML = ""; $("#dInfo").textContent = dxfFace === "2d" ? "Rien à dessiner dans cette vue : aucune pièce visible." : dxfFace ? "Aucun mur extérieur trouvé sur cette face." : "Rien n'est coupé à cet endroit : déplacez le curseur de coupe."; $("#dTelecharger").disabled = $("#dCopier").disabled = true; return; }
+    if (!segs.length && !cercles.length) { svg.innerHTML = ""; $("#dInfo").textContent = dxfFace === "2d" ? "Rien à dessiner dans cette vue : aucune pièce visible." : dxfFace ? "Aucun mur extérieur trouvé sur cette face." : "Rien n'est coupé à cet endroit : déplace le curseur de coupe."; $("#dTelecharger").disabled = $("#dCopier").disabled = true; return; }
     const m = dxfFace === "2d" ? 0.03 * Math.max(mx[0] - mn[0], mx[1] - mn[1]) : 0.2, w = mx[0] - mn[0] + 2 * m, h = mx[1] - mn[1] + 2 * m;
     svg.setAttribute("viewBox", `${mn[0] - m} ${-mx[1] - m} ${w} ${h}`);
     const pt = (d, c2) => [c2.c[0] + c2.r * Math.cos((d * Math.PI) / 180), -(c2.c[1] + c2.r * Math.sin((d * Math.PI) / 180))];
@@ -668,8 +668,8 @@ const RESERVEE_CONCEPTEUR = false;
     // Dans claude.ai : enregistrement via la plateforme (le visiteur confirme) ; ailleurs : telechargement classique
     const dl = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
     if (dl) {
-      try { await dl.save({ filename: dxfNom.replace(/\.dxf$/, ".zip"), data: zipStore(dxfNom, dxfTexte) }); toast("Enregistré : ouvrez le .zip, le fichier .dxf est dedans."); }
-      catch (e) { if (e && e.code !== "declined") toast("Enregistrement impossible ici : utilisez « Copier le contenu DXF »."); }
+      try { await dl.save({ filename: dxfNom.replace(/\.dxf$/, ".zip"), data: zipStore(dxfNom, dxfTexte) }); toast("Enregistré : ouvre le .zip, le fichier .dxf est dedans."); }
+      catch (e) { if (e && e.code !== "declined") toast("Enregistrement impossible ici : utilise « Copier le contenu DXF »."); }
       return;
     }
     const url = URL.createObjectURL(new Blob([dxfTexte], { type: "application/dxf" }));
@@ -677,8 +677,8 @@ const RESERVEE_CONCEPTEUR = false;
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   });
   $("#dCopier").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(dxfTexte); toast("Copié : collez dans le Bloc-notes et enregistrez sous « coupe.dxf »."); }
-    catch { const ta = $("#secours"); ta.hidden = false; ta.value = dxfTexte; dD.close(); ta.select(); toast("Copie bloquée : le texte est sélectionné en bas, faites Ctrl+C."); }
+    try { await navigator.clipboard.writeText(dxfTexte); toast("Copié : colle dans le Bloc-notes et enregistre sous « coupe.dxf »."); }
+    catch { const ta = $("#secours"); ta.hidden = false; ta.value = dxfTexte; dD.close(); ta.select(); toast("Copie bloquée : le texte est sélectionné en bas, fais Ctrl+C."); }
   });
   $("#bMesure").addEventListener("click", () => basculerMesure());
   function basculerMesure(on = !etat.mesure) { if (on) basculerPoser(false); etat.mesure = on; etat.pts = []; $("#bMesure").setAttribute("aria-pressed", String(on)); cv.classList.toggle("viseur", on); afficherProps(); redessiner(); }
@@ -750,14 +750,14 @@ const RESERVEE_CONCEPTEUR = false;
   const sansAccent = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   let indexRech = null, minuterie = 0;
   function chercher() {
-    if (!M) { $("#rRech").innerHTML = `<li class="vide">Ouvrez une maquette pour chercher ses éléments.</li>`; return; }
+    if (!M) { $("#rRech").innerHTML = `<li class="vide">Ouvre une maquette pour chercher ses éléments.</li>`; return; }
     if (!indexRech) indexRech = M.produits.map((p) => sansAccent([p.nom, p.type, p.objType, p.materiau, p.gid, nomEtage(p.etage), p.ifc].join(" ")));
     const mots = sansAccent($("#qRech").value).split(/\s+/).filter(Boolean);
-    if (!mots.length) { $("#rRech").innerHTML = `<li class="vide">Tapez quelques lettres : les éléments correspondants s'affichent ici. Plusieurs mots affinent la recherche (ex. « fenêtre E05 »).</li>`; return; }
+    if (!mots.length) { $("#rRech").innerHTML = `<li class="vide">Tape quelques lettres : les éléments correspondants s'affichent ici. Plusieurs mots affinent la recherche (ex. « fenêtre E05 »).</li>`; return; }
     const res = []; for (let i = 0; i < M.produits.length && res.length < 300; i++) if (mots.every((m) => indexRech[i].includes(m))) res.push(i);
     const total = mots.length ? M.produits.reduce((n, _, i) => n + (mots.every((m) => indexRech[i].includes(m)) ? 1 : 0), 0) : 0;
     $("#rRech").innerHTML = (res.length ? res.map((i) => { const p = M.produits[i]; return `<li><button type="button" data-rpi="${i}"${etat.sel === i ? ' aria-current="true"' : ""}><b>${esc(p.nom)}</b><small>${esc(p.type)} · ${esc(nomEtage(p.etage))}</small></button></li>`; }).join("") : `<li class="vide">Aucun élément ne correspond.</li>`)
-      + (total > res.length ? `<li class="info">${suisse(total)} résultats : les 300 premiers sont affichés, précisez la recherche.</li>` : res.length ? `<li class="info">${total} résultat${total > 1 ? "s" : ""}</li>` : "");
+      + (total > res.length ? `<li class="info">${suisse(total)} résultats : les 300 premiers sont affichés, précise la recherche.</li>` : res.length ? `<li class="info">${total} résultat${total > 1 ? "s" : ""}</li>` : "");
   }
   $("#qRech").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(chercher, 120); });
   $("#qRech").addEventListener("keydown", (e) => { if (e.key === "Enter") { const b = $("#rRech [data-rpi]"); if (b) b.click(); } if (e.key === "Escape") { $("#qRech").value = ""; chercher(); } });
@@ -822,7 +822,7 @@ const RESERVEE_CONCEPTEUR = false;
   };
   const fmt = (v) => (typeof v === "number" ? suisse(v) : v ?? "");
   const AVERT_LISTE = { ecarts: "Écarts calculés par Maquette en comparant les deux fichiers (tolérance 1 mm). Un élément renommé ou recréé peut apparaître comme supprimé et ajouté.", fen: "Largeurs, hauteurs, allèges et surfaces sont calculées par Maquette à partir de la géométrie, pas lues dans le fichier.", murs: "Longueurs, hauteurs, épaisseurs et surfaces (brutes et nettes) sont calculées par Maquette à partir de la géométrie.", fac: "Façades repérées automatiquement ; longueurs, surfaces, tableaux, linteaux et appuis sont calculés par Maquette.", tout: "Les dimensions sont celles de la boîte qui englobe chaque élément, calculées par Maquette." };
-  const avertListe = (k) => `<p class="avert-calc" id="avertListe">${avertHtml(`${AVERT_LISTE[k]} Vérifiez-les avant tout devis, commande ou plan.`)}</p>`;
+  const avertListe = (k) => `<p class="avert-calc" id="avertListe">${avertHtml(`${AVERT_LISTE[k]} Vérifie-les avant tout devis, commande ou plan.`)}</p>`;
   function onglet(k) {
     ongletActif = k;
     if (["fen", "murs", "fac"].includes(k) && ui.onglet !== k) { ui.onglet = k; try { localStorage.setItem("maquette-ui", JSON.stringify(ui)); } catch (e) { /* ignore */ } } // onglet de liste retenu d'une visite a l'autre
@@ -855,8 +855,8 @@ const RESERVEE_CONCEPTEUR = false;
     if (!M) return;
     const L = LISTES[ongletActif]; const rows = L.lignes ? L.lignes().map((x) => x.r) : M.produits.filter(L.filtre).sort(L.tri || (() => 0)).map(L.ligne);
     const tsv = [L.cols, ...rows, L.total(rows), [`À contrôler : chiffres calculés par Maquette à partir de la géométrie du modèle (${nomFichier}).`]].map((r) => r.map((v) => String(v ?? "").replace(/\t|\n/g, " ")).join("\t")).join("\n");
-    try { await navigator.clipboard.writeText(tsv); toast(`« ${L.titre} » copié : collez dans Excel (Ctrl+V).`); }
-    catch { const ta = $("#secours"); ta.hidden = false; ta.value = tsv; ta.select(); toast("Copie bloquée : le tableau est sélectionné, faites Ctrl+C."); }
+    try { await navigator.clipboard.writeText(tsv); toast(`« ${L.titre} » copié : colle dans Excel (Ctrl+V).`); }
+    catch { const ta = $("#secours"); ta.hidden = false; ta.value = tsv; ta.select(); toast("Copie bloquée : le tableau est sélectionné, fais Ctrl+C."); }
   });
   let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3400); }
 
@@ -955,7 +955,7 @@ const RESERVEE_CONCEPTEUR = false;
     if (!f) return;
     apres = suite || null; tacheApres = null;
     if (/\.(stp|step)$/i.test(f.name)) { lireStepFichier(f); return; }
-    if (!/\.(ifc|ifczip|zip)$/i.test(f.name)) { toast("Choisissez un fichier .ifc, .ifczip ou .stp (les fichiers Revit .rvt ne s'ouvrent pas : demandez l'export IFC)."); return; }
+    if (!/\.(ifc|ifczip|zip)$/i.test(f.name)) { toast("Choisis un fichier .ifc, .ifczip ou .stp (les fichiers Revit .rvt ne s'ouvrent pas : demande l'export IFC)."); return; }
     lire(f, f.name);
   }
   // ---------- Orientation d'un STEP : poser sur une face, rotations de 90 degres, angle precis ; reversible ----------
@@ -972,7 +972,7 @@ const RESERVEE_CONCEPTEUR = false;
   function basculerPoser(on = !etat.poser) {
     if (on && etat.mesure) basculerMesure(false);
     etat.poser = on; $("#oPoser").setAttribute("aria-pressed", String(on)); cv.classList.toggle("viseur", on);
-    $("#oAide").textContent = on ? "Cliquez maintenant la face du modèle qui doit devenir le dessous (Échap pour annuler)." : "Cliquez la face du modèle qui doit devenir le dessous.";
+    $("#oAide").textContent = on ? "Clique maintenant la face du modèle qui doit devenir le dessous (Échap pour annuler)." : "Clique la face du modèle qui doit devenir le dessous.";
   }
   function panneauOrient(on) { $("#panOrient").hidden = !on; $("#bOrienter").setAttribute("aria-expanded", String(on)); if (!on) basculerPoser(false); }
   $("#bOrienter").addEventListener("click", () => panneauOrient($("#panOrient").hidden));
@@ -983,7 +983,7 @@ const RESERVEE_CONCEPTEUR = false;
   // ---------- Comparaison de deux versions : le fichier ouvert = ancienne version, le fichier choisi = nouvelle version ----------
   function lancerComparaison(A, nomA, B, nomB) {
     if (!B.produits.length) { toast("Aucun élément 3D dans le fichier à comparer."); return; }
-    if ((A.source === "step") !== (B.source === "step")) { toast("Comparez deux fichiers du même type (deux IFC, ou deux STEP)."); return; }
+    if ((A.source === "step") !== (B.source === "step")) { toast("Compare deux fichiers du même type (deux IFC, ou deux STEP)."); return; }
     const t0 = performance.now(), R = IFC.comparer(A, B), C = IFC.fusionComparaison(A, B, R);
     etat.cmp = { A, B, nomA, nomB, R, vis: new Set(["ajoute", "supprime", "modifie", "deplace"]), fond: true };
     afficherModele(C, `${nomA} → ${nomB}`, performance.now() - t0);
@@ -1076,7 +1076,7 @@ function appliquerTheme(k) {
   document.documentElement.dataset.theme = k;
   try { localStorage.setItem("outils-theme", k); } catch (e) { /* ignore */ }
   const nom = k === "dark" ? "Thème sombre" : "Thème clair";
-  el("themeBtn").innerHTML = ICONES[k]; el("themeBtn").title = nom; el("themeBtn").setAttribute("aria-label", `${nom} (cliquer pour changer)`);
+  el("themeBtn").innerHTML = ICONES[k === "dark" ? "light" : "dark"]; /* icone du theme obtenu en cliquant */ el("themeBtn").title = nom; el("themeBtn").setAttribute("aria-label", `${nom} (cliquer pour changer)`);
 }
 el("themeBtn").addEventListener("click", () => appliquerTheme(themeActuel() === "dark" ? "light" : "dark"));
 appliquerTheme(themeActuel());
@@ -1123,7 +1123,7 @@ el("compteBtn").addEventListener("click", () => {
 el("formConnexion").addEventListener("submit", async (e) => {
   e.preventDefault();
   el("cOk").disabled = true;
-  const err = !el("cEmail").value || !el("cMdp").value ? "Saisissez l'identifiant et le mot de passe." : await seConnecter(el("cEmail").value, el("cMdp").value);
+  const err = !el("cEmail").value || !el("cMdp").value ? "Saisis l'identifiant et le mot de passe." : await seConnecter(el("cEmail").value, el("cMdp").value);
   el("cOk").disabled = false;
   if (err) { el("cErreur").textContent = err; return; }
   el("dConnexion").close(); afficherCompte(); verifierAcces();

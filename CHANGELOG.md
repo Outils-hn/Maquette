@@ -2,6 +2,11 @@
 
 Chaque version qui change quelque chose de visible pour l'équipe a une puce « Nouveauté : … », en langage courant : c'est la seule phrase affichée sur la page « Nouveautés » de l'Accueil.
 
+## 1.38 — 24 décembre 2026
+
+- Nouveauté : l'appli te tutoie partout, comme les autres.
+- Nouveauté : en haut à droite, les boutons sont dans le même ordre partout (Rechercher, ton nom, Se déconnecter, thème), et l'icône du thème montre celui que tu obtiens en cliquant.
+
 ## 1.37 — 24 décembre 2026
 
 - Nouveauté : les milliers s'écrivent avec l'apostrophe, comme dans les autres applis (1'600 mm).

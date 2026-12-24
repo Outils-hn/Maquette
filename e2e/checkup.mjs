@@ -197,7 +197,7 @@ await step("Fichier STEP (OpenCascade dans une boite sans reseau)", async () => 
   verif("Orienter : la liste suit (dimensions recalculees) et le bouton Revenir est actif", await page.isEnabled("#oAnnuler"));
   await page.click("#oAnnuler"); await page.waitForTimeout(250);
   const d3 = await dimsBB(); verif("Orienter : retour a l'orientation du fichier", d3.every((v, k) => Math.abs(v - d0[k]) <= 1) && await page.isDisabled("#oAnnuler"), `${d0} / ${d3}`);
-  await page.click("#oPoser"); verif("Orienter : mode « poser sur une face » actif", (await page.getAttribute("#oPoser", "aria-pressed")) === "true" && /Cliquez maintenant/.test(await txt(page, "#oAide")));
+  await page.click("#oPoser"); verif("Orienter : mode « poser sur une face » actif", (await page.getAttribute("#oPoser", "aria-pressed")) === "true" && /Clique maintenant/.test(await txt(page, "#oAide")));
   const bs = await page.locator("#vue canvas, #scene canvas").first().boundingBox();
   await page.mouse.click(bs.x + bs.width * 0.5, bs.y + bs.height * 0.5); await page.waitForTimeout(400);
   verif("Orienter : clic sur une face la pose en dessous (rotation enregistree, mode termine)", await page.evaluate(() => window.__viewer.M.rot && window.__viewer.M.rot.some((r, i) => r.some((v, j) => v !== (i === j ? 1 : 0)))) && (await page.getAttribute("#oPoser", "aria-pressed")) === "false", await txt(page, "#toast"));
