@@ -898,7 +898,7 @@ const IFC = (() => {
     if (!f) throw new Error("aucun fichier .ifc dans l'archive");
     const debut = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true), data = buf.subarray(debut, debut + f.taille);
     if (f.meth === 0) return new TextDecoder().decode(data);
-    if (f.meth !== 8) throw new Error("compression de l'archive non gérée : décompressez-la puis ouvrez le .ifc");
+    if (f.meth !== 8) throw new Error("compression de l'archive non gérée : décompresse-la puis ouvre le .ifc");
     const flux = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return new TextDecoder().decode(await new Response(flux).arrayBuffer());
   }
